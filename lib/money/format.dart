@@ -1,6 +1,8 @@
 /// Money formatting. Amounts are integer cents everywhere.
 library;
 
+import 'day.dart';
+
 String _group(int dollars) {
   final s = dollars.toString();
   final out = StringBuffer();
@@ -34,3 +36,34 @@ int? parseMoney(String text) {
   final dollars = m[1]!.isEmpty ? 0 : int.parse(m[1]!);
   return dollars * 100 + int.parse((m[2] ?? '').padRight(2, '0'));
 }
+
+const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+String monthName(int month) => _months[month - 1];
+String shortMonth(int month) => _months[month - 1].substring(0, 3);
+String weekdayName(int weekday) => _weekdays[weekday - 1];
+
+/// `Dec 31`
+String shortDay(Day d) => '${shortMonth(d.month)} ${d.day}';
+
+/// `Thu, Dec 17`
+String dayLabel(Day d) => '${weekdayName(d.weekday).substring(0, 3)}, ${shortDay(d)}';
+
+/// `Today`, `Yesterday` or `Thu, Dec 17`.
+String relativeDay(Day d, Day today) => switch (d.difference(today)) {
+      0 => 'Today',
+      1 => 'Tomorrow',
+      -1 => 'Yesterday',
+      _ => dayLabel(d),
+    };
+
+/// `Dec 7 – 13`, or `Nov 30 – Dec 6`.
+String dayRange(Day a, Day b) => a.inMonth == b.inMonth ? '${shortDay(a)} – ${b.day}' : '${shortDay(a)} – ${shortDay(b)}';
+
+String ordinal(int n) {
+  final suffix = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : switch (n % 10) { 1 => 'st', 2 => 'nd', 3 => 'rd', _ => 'th' };
+  return '$n$suffix';
+}
+
+String plural(int n, String one, [String? many]) => '$n ${n == 1 ? one : many ?? '${one}s'}';

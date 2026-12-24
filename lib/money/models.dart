@@ -1,5 +1,10 @@
 import 'day.dart';
 
+/// Something I enter or decide, saved under a key.
+abstract interface class Record {
+  String get key;
+}
+
 enum AccountKind { checking, savings, card, loan }
 
 class Account {
@@ -65,14 +70,18 @@ enum Category {
 }
 
 /// My own changes to a transaction. They always win over the rules.
-class TxnOverride {
+class TxnOverride implements Record {
+  @override
+  String get key => txnId;
   const TxnOverride({required this.txnId, this.counts, this.category});
   final String txnId;
   final bool? counts;
   final Category? category;
 }
 
-class DepositDecision {
+class DepositDecision implements Record {
+  @override
+  String get key => txnId;
   const DepositDecision({required this.txnId, required this.mine, this.heldFor = '', this.sentOn});
   final String txnId, heldFor;
   final int mine;
@@ -84,7 +93,9 @@ class DepositDecision {
 enum ItemKind { expense, oneTime, linkedDebt, ownDebt }
 
 /// A bill that comes back every month on [dueDay].
-class Expense {
+class Expense implements Record {
+  @override
+  String get key => id;
   const Expense({
     required this.id,
     required this.name,
@@ -101,7 +112,9 @@ class Expense {
   final Day from;
 }
 
-class OneTime {
+class OneTime implements Record {
+  @override
+  String get key => id;
   const OneTime({
     required this.id,
     required this.name,
@@ -126,14 +139,18 @@ class Liability {
 }
 
 /// My planned payment for a linked card or loan. Null fields use the bank's.
-class DebtPlan {
+class DebtPlan implements Record {
+  @override
+  String get key => accountId;
   const DebtPlan({required this.accountId, this.payment, this.dueDay});
   final String accountId;
   final int? payment, dueDay;
 }
 
 /// A debt my bank doesn't show.
-class OwnDebt {
+class OwnDebt implements Record {
+  @override
+  String get key => id;
   const OwnDebt({
     required this.id,
     required this.name,
@@ -154,7 +171,7 @@ class OwnDebt {
 }
 
 /// One settled occurrence of a planned item.
-class ItemPayment {
+class ItemPayment implements Record {
   const ItemPayment({
     required this.itemId,
     required this.cycle,
@@ -176,10 +193,13 @@ class ItemPayment {
   /// Skipped for this month: nothing was paid.
   final bool skipped;
 
+  @override
   String get key => '$itemId@$cycle';
 }
 
-class Goal {
+class Goal implements Record {
+  @override
+  String get key => id;
   const Goal({required this.id, required this.name, required this.target, this.by, this.position = 0});
   final String id, name;
   final int target, position;
@@ -187,14 +207,18 @@ class Goal {
 }
 
 /// Money put into a goal (positive) or taken out (negative).
-class GoalEntry {
+class GoalEntry implements Record {
+  @override
+  String get key => id;
   const GoalEntry({required this.id, required this.goalId, required this.amount, required this.at});
   final String id, goalId;
   final int amount;
   final DateTime at;
 }
 
-class Adjustment {
+class Adjustment implements Record {
+  @override
+  String get key => id;
   const Adjustment({required this.id, required this.amount, required this.at});
   final String id;
   final int amount;
@@ -236,7 +260,9 @@ class Paycheck {
   double get perYear => switch (everyDays) { 7 => 52, 14 => 26, 15 => 24, 30 => 12, _ => 365 / everyDays };
 }
 
-class Settings {
+class Settings implements Record {
+  @override
+  String get key => 'settings';
   const Settings({
     this.startedAt,
     this.startingMine = 0,
@@ -277,7 +303,26 @@ class Settings {
       );
 }
 
-/// Everything the money rules need.
+enum BankStatus { ok, needsSignIn }
+
+/// A linked bank. Its access token never reaches the app.
+class Bank {
+  const Bank({required this.id, required this.name, this.status = BankStatus.ok, this.syncedAt});
+  final String id, name;
+  final BankStatus status;
+  final DateTime? syncedAt;
+}
+
+/// Total owed at the end of a day.
+class DebtSnapshot implements Record {
+  @override
+  String get key => day.toString();
+  const DebtSnapshot({required this.day, required this.owed});
+  final Day day;
+  final int owed;
+}
+
+/// Everything the app reads.
 class BudgetData {
   const BudgetData({
     this.settings = const Settings(),
@@ -294,6 +339,8 @@ class BudgetData {
     this.goals = const [],
     this.goalEntries = const [],
     this.adjustments = const [],
+    this.banks = const [],
+    this.snapshots = const [],
   });
   final Settings settings;
   final List<Account> accounts;
@@ -309,6 +356,8 @@ class BudgetData {
   final List<Goal> goals;
   final List<GoalEntry> goalEntries;
   final List<Adjustment> adjustments;
+  final List<Bank> banks;
+  final List<DebtSnapshot> snapshots;
 
   BudgetData copyWith({
     Settings? settings,
@@ -325,6 +374,8 @@ class BudgetData {
     List<Goal>? goals,
     List<GoalEntry>? goalEntries,
     List<Adjustment>? adjustments,
+    List<Bank>? banks,
+    List<DebtSnapshot>? snapshots,
   }) =>
       BudgetData(
         settings: settings ?? this.settings,
@@ -341,5 +392,7 @@ class BudgetData {
         goals: goals ?? this.goals,
         goalEntries: goalEntries ?? this.goalEntries,
         adjustments: adjustments ?? this.adjustments,
+        banks: banks ?? this.banks,
+        snapshots: snapshots ?? this.snapshots,
       );
 }
