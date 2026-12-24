@@ -6,10 +6,12 @@ import '../data/repository.dart';
 import '../money/engine.dart';
 import '../money/format.dart';
 import '../money/models.dart';
+import '../money/tips.dart';
 import '../ui/pictures.dart';
 import '../ui/screen.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'tips.dart';
 
 /// "How much of this is yours?" for one deposit, then the saved screen.
 class DepositScreen extends ConsumerStatefulWidget {
@@ -202,6 +204,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                 ),
               ),
             ),
+            if (savingFrom(b.data, b.money, part) case final x? when x >= 100) ...[SavingCard(amount: x, of: 'this', dark: true), const SizedBox(height: 16)],
             AppButton('Done', onPressed: () => Navigator.of(context).pop()),
             const SizedBox(height: 12),
             AppButton('Change it', kind: ButtonKind.accent, onPressed: () => setState(() => saved = false)),

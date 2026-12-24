@@ -14,6 +14,9 @@ class SupabaseRepository extends BudgetRepository {
   final LocalStore store;
   final _changes = StreamController<BudgetData>.broadcast();
   BudgetData? _data;
+
+  /// What was loaded last.
+  BudgetData get data => _data ?? const BudgetData();
   Future<BudgetData>? _opening;
   int _saves = 0;
 
@@ -25,8 +28,8 @@ class SupabaseRepository extends BudgetRepository {
 
   Future<BudgetData> _open() async {
     final saved = await store.read();
-    if (saved.isNotEmpty) {
-      return _data = dataFromTables({for (final e in saved.entries) e.key: (jsonDecode(e.value) as List).cast<Json>()});
+    if (saved.containsKey(settingsTable.name)) {
+      return _data = dataFromTables({for (final e in saved.entries) if (!e.key.startsWith('_')) e.key: (jsonDecode(e.value) as List).cast<Json>()});
     }
     await refresh();
     return _data!;

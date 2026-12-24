@@ -15,3 +15,6 @@ supabase/.temp/
 supabase/.branches/
 
 supabase/functions/node_modules/
+
+# Kotlin build state
+.kotlin/

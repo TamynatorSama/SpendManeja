@@ -2,11 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'data/background.dart';
+import 'data/notifications.dart';
 import 'data/providers.dart';
 import 'data/remote.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final remote = SupabaseRemote.configured ? await SupabaseRemote.start() : null;
-  runApp(ProviderScope(overrides: [remoteProvider.overrideWithValue(remote)], child: const SpendManejaApp()));
+  SupabaseRemote? remote;
+  PhoneNotifications? phone;
+  if (SupabaseRemote.configured) {
+    remote = await SupabaseRemote.start();
+    phone = await PhoneNotifications.start();
+    await scheduleSync();
+  }
+  runApp(ProviderScope(
+    overrides: [remoteProvider.overrideWithValue(remote), notificationsProvider.overrideWithValue(phone)],
+    child: const SpendManejaApp(),
+  ));
 }

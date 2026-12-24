@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/background.dart';
 import '../data/providers.dart';
 import '../data/remote.dart';
 import '../data/sync.dart';
@@ -190,11 +191,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       slow = false;
     });
     final sync = ref.read(syncProvider.notifier);
+    unawaited(ref.read(notificationsProvider)?.ask() ?? Future.value());
     // Plaid can take a few minutes to collect two years of history.
     final deadline = DateTime.now().add(const Duration(minutes: 5));
     while (mounted && step == _Step.loading) {
       if (await sync.syncNow()) break;
       if (!mounted || step != _Step.loading) return;
+      if (!slow && ref.read(notificationsProvider) != null) unawaited(syncLater());
       setState(() => slow = true);
       if (DateTime.now().isAfter(deadline)) return;
       await Future<void>.delayed(const Duration(seconds: 6));
@@ -543,7 +546,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           type: old?.type ?? r.type,
           amount: r.amount,
           dueDay: r.lastDay.day,
-          from: today,
+          // From the first charge, so past ones aren't taken for everyday spending.
+          from: old?.from ?? r.charges.first.day,
           statementName: old?.statementName ?? '',
         ));
       } else if (r.cadence == Cadence.yearly && r.nextDay >= today) {

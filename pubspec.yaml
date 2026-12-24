@@ -11,6 +11,7 @@ dependencies:
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  flutter_local_notifications: 23.2.0
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   go_router: ^18.2.1
@@ -18,6 +19,7 @@ dependencies:
   plaid_link_flutter: ^1.5.0
   share_plus: ^13.3.1
   supabase_flutter: ^2.18.6
+  workmanager: 0.10.11
 
 dev_dependencies:
   flutter_test:

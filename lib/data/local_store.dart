@@ -1,11 +1,17 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 /// The phone's copy of the latest data, so the app opens fast and works offline.
+/// Names starting with `_` are lists that only this phone needs, like dismissed tips.
 abstract class LocalStore {
   Future<Map<String, String>> read();
   Future<void> write(Map<String, String> tables);
   Future<void> clear();
+
+  Future<Set<String>> readSet(String name) async => {...?(jsonDecode((await read())[name] ?? 'null') as List?)?.cast<String>()};
+  Future<void> writeSet(String name, Set<String> values) => write({name: jsonEncode([...values])});
 }
 
 /// One row per Supabase table, holding its rows as JSON.

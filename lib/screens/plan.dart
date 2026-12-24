@@ -4,16 +4,19 @@ import 'package:go_router/go_router.dart';
 
 import '../data/providers.dart';
 import '../data/sync.dart';
+import '../money/alerts.dart';
 import '../money/charts.dart';
 import '../money/day.dart';
 import '../money/engine.dart';
 import '../money/format.dart';
 import '../money/models.dart';
+import '../money/tips.dart';
 import '../ui/pictures.dart';
 import '../ui/screen.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'home.dart' show setSent;
+import 'tips.dart';
 
 typedef _Row = ({String title, Color color, int amount, List<({String name, String note, int amount})> items});
 
@@ -53,7 +56,12 @@ class PlanScreen extends StatelessWidget {
             const SizedBox(height: 20),
             _Summary(m),
             for (final h in m.holds.where((h) => !h.done)) _HeldCard(h),
+            if (currentSaving(b.data, b.money) case final s?) ...[
+              const SizedBox(height: 12),
+              SavingCard(amount: s.amount, of: 'your ${formatMoney(s.deposit.decision!.mine)} from ${s.deposit.txn.title}'),
+            ],
             CategoryBudgets(b),
+            TipList(ref.watch(tipsProvider)),
             if (b.data.settings.startedAt != null) CheckNumbers(b),
             if (lastSynced(b.data) case final last?) ...[
               const SizedBox(height: 20),
@@ -356,8 +364,6 @@ class _TargetSheetState extends ConsumerState<_TargetSheet> {
       ]);
 }
 
-/// More than $1 off, and not a difference I already chose to leave.
-bool numbersDiffer(Budget b) => b.money.difference.abs() > 100 && (b.money.difference - b.data.settings.leftDifference).abs() > 100;
 
 class CheckNumbers extends ConsumerWidget {
   const CheckNumbers(this.b, {super.key});
@@ -385,7 +391,7 @@ class CheckNumbers extends ConsumerWidget {
             Text('${formatMoney(off.abs())} ${off > 0 ? 'more' : 'less'} than expected', key: const ValueKey('difference'), style: T.tabular(T.w(T.cardTitle, 700, off > 0 ? C.good : C.bad))),
             const SizedBox(height: 4),
             Text(
-              numbersDiffer(b)
+              numbersDiffer(b.data, b.money)
                   ? "This can happen when an account isn't linked, cash was paid in, a transaction hasn't posted yet, or you marked spending as not counting."
                   : 'You chose to leave this difference.',
               style: T.body,
@@ -395,7 +401,7 @@ class CheckNumbers extends ConsumerWidget {
               off > 0 ? 'Add the difference to my pool' : 'Take the difference out of my pool',
               onPressed: () => saveRecords(context, ref, [Adjustment(id: newId(), amount: off, at: ref.read(nowProvider)())]),
             ),
-            if (numbersDiffer(b)) LinkButton('Leave it', onPressed: () => saveRecords(context, ref, [b.data.settings.copyWith(leftDifference: off)])),
+            if (numbersDiffer(b.data, b.money)) LinkButton('Leave it', onPressed: () => saveRecords(context, ref, [b.data.settings.copyWith(leftDifference: off)])),
           ],
         ]),
       ),

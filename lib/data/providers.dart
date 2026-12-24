@@ -2,16 +2,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../money/day.dart';
+import '../money/alerts.dart';
+import '../money/tips.dart';
 import '../money/engine.dart';
 import '../money/models.dart';
 import 'demo.dart';
 import 'local_store.dart';
+import 'notifications.dart';
 import 'remote.dart';
 import 'repository.dart';
 import 'supabase_repository.dart';
 
 /// Supabase, or null when the app was built without its URL and key.
 final remoteProvider = Provider<Remote?>((ref) => null);
+
+/// The phone's notifications, or null in tests and demo builds.
+final notificationsProvider = Provider<PhoneNotifications?>((ref) => null);
 final localStoreProvider = Provider<LocalStore>((ref) => DriftStore());
 
 /// Who is signed in.
@@ -72,3 +78,35 @@ String newId() {
   _lastId = now > _lastId ? now : _lastId + 1;
   return _lastId.toRadixString(36);
 }
+
+final alertsProvider = Provider<List<Alert>>((ref) {
+  final b = ref.watch(budgetProvider).value;
+  return b == null ? const [] : findAlerts(b.data, b.money);
+});
+
+/// Tips I closed, kept on this phone.
+class DismissedTips extends AsyncNotifier<Set<String>> {
+  static const _name = '_dismissed_tips';
+  LocalStore? get _store => ref.read(repositoryProvider) is SupabaseRepository ? ref.read(localStoreProvider) : null;
+
+  @override
+  Future<Set<String>> build() async {
+    ref.watch(repositoryProvider);
+    return await _store?.readSet(_name) ?? {};
+  }
+
+  Future<void> dismiss(String id) async {
+    final all = {...?state.value, id};
+    state = AsyncData(all);
+    await _store?.writeSet(_name, all);
+  }
+}
+
+final dismissedTipsProvider = AsyncNotifierProvider<DismissedTips, Set<String>>(DismissedTips.new);
+
+final tipsProvider = Provider<List<Tip>>((ref) {
+  final b = ref.watch(budgetProvider).value;
+  final dismissed = ref.watch(dismissedTipsProvider).value;
+  if (b == null || dismissed == null) return const [];
+  return [for (final t in findTips(b.data, b.money)) if (!dismissed.contains(t.id)) t];
+});

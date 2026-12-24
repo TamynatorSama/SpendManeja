@@ -62,14 +62,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         const SizedBox(height: 12),
         Text('SpendManeja reads your banks, holds back what your bills need, and gives you one number a day.', style: T.body),
         const SizedBox(height: 28),
-        if (ref.watch(remoteProvider) == null) ...[
-          Text('This build has no Supabase project. See "Run the app" in the README.', style: T.w(T.body, 500, C.bad)),
-          if (kDebugMode) ...[
-            const SizedBox(height: 16),
-            AppButton('Use demo data', kind: ButtonKind.secondary, onPressed: () => ref.read(demoModeProvider.notifier).set(true)),
-          ],
-        ] else
+        if (ref.watch(remoteProvider) == null)
+          Text('This build has no Supabase project. See "Run the app" in the README.', style: T.w(T.body, 500, C.bad))
+        else
           AppButton('Get started', onPressed: () => setState(() => welcome = false)),
+        if (kDebugMode) ...[
+          const SizedBox(height: 12),
+          AppButton('Use demo data', kind: ButtonKind.secondary, onPressed: () => ref.read(demoModeProvider.notifier).set(true)),
+        ],
       ]);
 
   Widget _form() => AutofillGroup(

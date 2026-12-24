@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/background.dart';
 import 'data/providers.dart';
 import 'data/sync.dart';
 import 'screens/activity.dart';
+import 'screens/alerts.dart';
 import 'screens/debt.dart';
 import 'screens/deposit.dart';
 import 'screens/expenses.dart';
@@ -15,6 +17,7 @@ import 'screens/settings.dart';
 import 'screens/setup.dart';
 import 'screens/sign_in.dart';
 import 'ui/nav.dart';
+import 'ui/screen.dart';
 import 'ui/theme.dart';
 
 Widget _tab(String label) => switch (label) {
@@ -54,11 +57,12 @@ GoRouter buildRouter(WidgetRef ref, Listenable changes) {
             ]),
         ],
       ),
+      GoRoute(path: '/check', builder: (_, _) => BudgetScreen(back: true, builder: (_, _, b) => [CheckNumbers(b)])),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(path: '/debt/:id', builder: (_, s) => DebtDetailScreen(accountId: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-      GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
+      GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
       GoRoute(path: '/expenses', builder: (_, s) => ExpensesScreen(add: s.uri.queryParameters['add'] == '1')),
       GoRoute(path: '/deposit/:id', builder: (_, s) => DepositScreen(txnId: s.pathParameters['id']!)),
     ],
@@ -91,6 +95,19 @@ class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
     }
     ref.listenManual(dataProvider.select((d) => d.value == null ? null : d.value!.settings.startedAt != null), (_, _) => _access.value++);
     _sync();
+    if (ref.read(notificationsProvider) case final phone?) {
+      phone.onOpen = _open;
+      if (phone.launchRoute case final route?) WidgetsBinding.instance.addPostFrameCallback((_) => _open(route));
+      if (ref.read(signedInProvider) != null) phone.ask();
+      answerBackground(() => ref.read(syncProvider.notifier).syncNow());
+    }
+  }
+
+  /// Opens what a notification is about, with Home behind it.
+  void _open(String route) {
+    if (route == '/debt' || route == '/setup') return _router.go(route);
+    _router.go('/home');
+    _router.push(route);
   }
 
   void _sync() => Future.microtask(() {
@@ -111,15 +128,5 @@ class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         routerConfig: _router,
-      );
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Padding(padding: const EdgeInsets.all(D.margin), child: Text(title, style: T.title)),
       );
 }

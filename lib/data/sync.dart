@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../money/day.dart';
 import '../money/engine.dart';
 import '../money/models.dart';
+import 'notifications.dart';
 import 'providers.dart';
 import 'remote.dart';
 import 'repository.dart';
@@ -41,11 +44,11 @@ class SyncController extends Notifier<SyncState> {
     if (repository is! SupabaseRepository) return true;
     state = const SyncState(busy: true);
     try {
-      final ready = await syncBanks(repository.remote, [for (final b in (await repository.refresh()).banks) b.id]);
-      final data = await repository.refresh();
-      final records = upkeep(data, computeMoney(data, ref.read(todayProvider)), ref.read(nowProvider)());
-      if (records.isNotEmpty) await repository.save(records);
+      final ready = await syncEverything(repository, ref.read(nowProvider)());
       _last = DateTime.now();
+      // On screen, the bell already shows what's new. The phone notifies only when I'm not looking.
+      final looking = WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused && WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden;
+      await announce(repository, ready, looking ? null : ref.read(notificationsProvider));
       if (ref.mounted) state = const SyncState();
       return ready;
     } on RemoteFailure catch (e) {
@@ -55,6 +58,16 @@ class SyncController extends Notifier<SyncState> {
     }
     return false;
   }
+}
+
+/// Syncs every bank, reloads, and saves new matches. The app and the background task both use it.
+Future<bool> syncEverything(SupabaseRepository repository, DateTime now) async {
+  final banks = (await repository.refresh()).banks;
+  final ready = await syncBanks(repository.remote, [for (final b in banks) b.id]);
+  final data = await repository.refresh();
+  final records = upkeep(data, computeMoney(data, Day.of(now)), now);
+  if (records.isNotEmpty) await repository.save(records);
+  return ready;
 }
 
 /// Calls `sync` for each bank until there's no more. True when Plaid has every bank's full history.

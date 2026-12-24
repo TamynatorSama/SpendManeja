@@ -13,6 +13,7 @@ import '../ui/screen.dart';
 import '../ui/spending_chart.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'tips.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,23 +29,25 @@ class HomeScreen extends StatelessWidget {
           _ComingUp(b.money),
           if (b.data.goals.isNotEmpty) _SavingFor(b),
           _ThisMonth(b),
+          if (ref.watch(tipsProvider).firstOrNull case final tip?) ...[const SectionTitle('Tip'), TipCard(tip)],
         ],
       );
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header(this.b);
   final Budget b;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final today = b.money.today;
+    final alerts = ref.watch(alertsProvider).length;
     return Row(children: [
       Expanded(child: Text('${weekdayName(today.weekday)}, ${shortDay(today)}', style: T.label)),
       RoundIconButton(
         Icons.notifications_rounded,
-        label: b.money.undecidedDeposits.isEmpty ? 'Alerts' : 'Alerts, something needs you',
-        dot: b.money.undecidedDeposits.isNotEmpty,
+        label: alerts == 0 ? 'Alerts' : 'Alerts, ${plural(alerts, 'thing')} to look at',
+        dot: alerts > 0,
         onPressed: () => context.push('/alerts'),
       ),
       const SizedBox(width: 8),
