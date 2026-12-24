@@ -12,6 +12,7 @@ import 'screens/goals.dart';
 import 'screens/home.dart';
 import 'screens/plan.dart';
 import 'screens/settings.dart';
+import 'screens/setup.dart';
 import 'screens/sign_in.dart';
 import 'ui/nav.dart';
 import 'ui/theme.dart';
@@ -32,8 +33,11 @@ GoRouter buildRouter(WidgetRef ref, Listenable changes) {
     refreshListenable: changes,
     redirect: (context, state) {
       final signIn = state.matchedLocation == '/sign-in';
-      if (ref.read(demoModeProvider) || ref.read(signedInProvider) != null) return signIn ? '/home' : null;
-      return signIn ? null : '/sign-in';
+      if (!ref.read(demoModeProvider) && ref.read(signedInProvider) == null) return signIn ? null : '/sign-in';
+      // Until setup is finished, every way in leads there.
+      final data = ref.read(dataProvider).value;
+      if (data != null && data.settings.startedAt == null) return state.matchedLocation == '/setup' ? null : '/setup';
+      return signIn ? '/home' : null;
     },
     initialLocation: '/home',
     routes: [
@@ -51,6 +55,7 @@ GoRouter buildRouter(WidgetRef ref, Listenable changes) {
         ],
       ),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(path: '/debt/:id', builder: (_, s) => DebtDetailScreen(accountId: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
@@ -84,6 +89,7 @@ class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
         _sync();
       });
     }
+    ref.listenManual(dataProvider.select((d) => d.value == null ? null : d.value!.settings.startedAt != null), (_, _) => _access.value++);
     _sync();
   }
 

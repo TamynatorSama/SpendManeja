@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -39,6 +40,8 @@ class SettingsScreen extends StatelessWidget {
           _BudgetAccounts(b),
           _PlanUntil(b),
           CategoryBudgets(b),
+          const SectionTitle('Setup'),
+          AppButton('Run setup again', kind: ButtonKind.secondary, onPressed: () => showAppSheet<void>(context, (_) => const _RunAgain())),
           const SectionTitle('Your data'),
           Text("A JSON file with everything you've entered. Supabase's free plan has no backups, so keep a copy.", style: T.caption),
           const SizedBox(height: 12),
@@ -53,6 +56,25 @@ class SettingsScreen extends StatelessWidget {
           if (kDebugMode) const _Demo(),
         ],
       );
+}
+
+class _RunAgain extends StatelessWidget {
+  const _RunAgain();
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SheetHeader('Run setup again?'),
+        Text(
+          'This replaces your starting amount and starts counting from today. Expenses it finds again are updated, and ones you turn off are removed. '
+          'Your goals, your own debts and other expenses stay. Nothing changes until you finish.',
+          style: T.body,
+        ),
+        const SizedBox(height: 20),
+        AppButton('Run setup again', onPressed: () {
+          final router = GoRouter.of(context);
+          Navigator.of(context).pop();
+          router.push('/setup');
+        }),
+      ]);
 }
 
 class _Account extends ConsumerWidget {
