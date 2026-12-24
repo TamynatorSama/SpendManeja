@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/providers.dart';
+import 'screens/deposit.dart';
+import 'screens/expenses.dart';
 import 'screens/home.dart';
 import 'screens/settings.dart';
 import 'ui/nav.dart';
@@ -34,8 +36,8 @@ GoRouter buildRouter() {
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
-      GoRoute(path: '/expenses', builder: (_, _) => const Scaffold(body: _Placeholder('Expenses'))),
-      GoRoute(path: '/deposit/:id', builder: (_, _) => const Scaffold(body: _Placeholder('Money came in'))),
+      GoRoute(path: '/expenses', builder: (_, s) => ExpensesScreen(add: s.uri.queryParameters['add'] == '1')),
+      GoRoute(path: '/deposit/:id', builder: (_, s) => DepositScreen(txnId: s.pathParameters['id']!)),
     ],
   );
 }
