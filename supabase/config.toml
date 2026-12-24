@@ -1,0 +1,23 @@
+project_id = "spendmaneja"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 17
+
+[auth]
+enable_signup = false
+
+# Each function checks the signed-in user itself, which also works with
+# Supabase's newer signing keys.
+[functions.link-token]
+verify_jwt = false
+[functions.exchange]
+verify_jwt = false
+[functions.sync]
+verify_jwt = false
+[functions.recurring]
+verify_jwt = false
+[functions.banks]
+verify_jwt = false

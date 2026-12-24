@@ -13,3 +13,5 @@ coverage/
 node_modules/
 supabase/.temp/
 supabase/.branches/
+
+supabase/functions/node_modules/

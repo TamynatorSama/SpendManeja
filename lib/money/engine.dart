@@ -194,7 +194,11 @@ String cleanName(String s) => s.toLowerCase().replaceAll(RegExp(r"['’]"), '').
 final _person = RegExp(r'\b(zelle|venmo|cash ?app|apple cash|paypal)\b');
 final _payment = RegExp(r'\b(payment|autopay|epay|pymt|pmt)\b');
 
+/// Wages, in either version of Plaid's categories.
+bool _isPay(Txn t) => t.detailed == 'INCOME_WAGES' || t.detailed == 'INCOME_SALARY';
+
 bool _isPersonPayment(Txn t) {
+  if (t.detailed == 'TRANSFER_OUT_TRANSFER_OUT_FROM_APPS') return true;
   final text = cleanName('${t.name} ${t.merchant ?? ''}');
   if (text.contains('zelle')) return true;
   return _person.hasMatch(text) && (t.primary == 'TRANSFER_OUT' || t.primary.isEmpty);
@@ -311,7 +315,7 @@ class _Engine {
   Map<Txn, Txn> _pairTransfers(List<Txn> txns, TxnOverride? Function(Txn) overrideOf) {
     final incoming = <int, List<Txn>>{};
     for (final t in txns) {
-      if (t.amount < 0 && accounts[t.accountId]!.isDeposit && !_spendingGroups.contains(t.primary) && t.detailed != 'INCOME_WAGES') {
+      if (t.amount < 0 && accounts[t.accountId]!.isDeposit && !_spendingGroups.contains(t.primary) && !_isPay(t)) {
         (incoming[-t.amount] ??= []).add(t);
       }
     }
@@ -334,7 +338,7 @@ class _Engine {
   }
 
   bool _isCardPaymentRecord(Txn t) =>
-      t.primary == 'LOAN_PAYMENTS' || t.primary == 'TRANSFER_IN' || (_payment.hasMatch(cleanName(t.name)) && !_spendingGroups.contains(t.primary));
+      t.primary == 'LOAN_PAYMENTS' || t.primary == 'LOAN_DISBURSEMENTS' || t.primary == 'TRANSFER_IN' || (_payment.hasMatch(cleanName(t.name)) && !_spendingGroups.contains(t.primary));
 
   /// Which linked card or loan each payment from checking went to.
   Map<Txn, Account> _findDebtPayments(List<Txn> txns, Map<Txn, Txn> pairs, TxnOverride? Function(Txn) overrideOf) {
