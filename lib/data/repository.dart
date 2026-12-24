@@ -36,6 +36,7 @@ List<R> _merge<R extends Record>(List<R> old, List<Record> put, List<Record> rem
 /// The data after a save. Shared by every repository, so they behave the same.
 BudgetData applyChanges(BudgetData d, List<Record> put, List<Record> remove) => d.copyWith(
       settings: put.whereType<Settings>().lastOrNull,
+      accounts: _merge(d.accounts, put, remove),
       overrides: _merge(d.overrides, put, remove),
       decisions: _merge(d.decisions, put, remove),
       expenses: _merge(d.expenses, put, remove),

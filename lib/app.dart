@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/providers.dart';
+import 'data/sync.dart';
 import 'screens/activity.dart';
 import 'screens/debt.dart';
 import 'screens/deposit.dart';
@@ -11,6 +12,7 @@ import 'screens/goals.dart';
 import 'screens/home.dart';
 import 'screens/plan.dart';
 import 'screens/settings.dart';
+import 'screens/sign_in.dart';
 import 'ui/nav.dart';
 import 'ui/theme.dart';
 
@@ -22,10 +24,17 @@ Widget _tab(String label) => switch (label) {
       _ => const DebtScreen(),
     };
 
-GoRouter buildRouter() {
+/// Signed out goes to the sign-in screen, and back Home after signing in.
+GoRouter buildRouter(WidgetRef ref, Listenable changes) {
   final root = GlobalKey<NavigatorState>();
   return GoRouter(
     navigatorKey: root,
+    refreshListenable: changes,
+    redirect: (context, state) {
+      final signIn = state.matchedLocation == '/sign-in';
+      if (ref.read(demoModeProvider) || ref.read(signedInProvider) != null) return signIn ? '/home' : null;
+      return signIn ? null : '/sign-in';
+    },
     initialLocation: '/home',
     routes: [
       StatefulShellRoute.indexedStack(
@@ -41,6 +50,7 @@ GoRouter buildRouter() {
             ]),
         ],
       ),
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/debt/:id', builder: (_, s) => DebtDetailScreen(accountId: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
@@ -57,19 +67,35 @@ class SpendManejaApp extends ConsumerStatefulWidget {
 }
 
 class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
-  late final _router = buildRouter();
-  late final _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(todayProvider));
+  final _access = ValueNotifier(0);
+  late final _router = buildRouter(ref, _access);
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    _lifecycle;
+    _lifecycle = AppLifecycleListener(onResume: () {
+      ref.invalidate(todayProvider);
+      _sync();
+    });
+    for (final p in [signedInProvider, demoModeProvider]) {
+      ref.listenManual(p, (_, _) {
+        _access.value++;
+        _sync();
+      });
+    }
+    _sync();
   }
+
+  void _sync() => Future.microtask(() {
+        if (mounted) ref.read(syncProvider.notifier).syncIfOld();
+      });
 
   @override
   void dispose() {
     _lifecycle.dispose();
     _router.dispose();
+    _access.dispose();
     super.dispose();
   }
 

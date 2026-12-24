@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Bank data and the session stay on this phone, so no cloud backup. -->
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:label="SpendManeja"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

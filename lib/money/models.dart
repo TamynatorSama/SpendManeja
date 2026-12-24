@@ -7,7 +7,9 @@ abstract interface class Record {
 
 enum AccountKind { checking, savings, card, loan }
 
-class Account {
+class Account implements Record {
+  @override
+  String get key => id;
   const Account({
     required this.id,
     required this.bankId,
@@ -28,6 +30,18 @@ class Account {
   /// For cards and loans this is what is owed.
   final int balance;
   final int? available;
+
+  Account withBudget(bool on) => Account(
+        id: id,
+        bankId: bankId,
+        bankName: bankName,
+        name: name,
+        mask: mask,
+        kind: kind,
+        inBudget: on,
+        balance: balance,
+        available: available,
+      );
 
   bool get isDeposit => kind == AccountKind.checking || kind == AccountKind.savings;
   bool get isBudget => isDeposit && inBudget;

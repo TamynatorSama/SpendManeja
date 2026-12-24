@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/providers.dart';
+import '../data/sync.dart';
 import '../money/charts.dart';
 import '../money/day.dart';
 import '../money/engine.dart';
@@ -53,6 +54,10 @@ class PlanScreen extends StatelessWidget {
             _Summary(m),
             for (final h in m.holds.where((h) => !h.done)) _HeldCard(h),
             CategoryBudgets(b),
+            if (lastSynced(b.data) case final last?) ...[
+              const SizedBox(height: 20),
+              Text('Banks updated ${ago(last, ref.read(nowProvider)())}', textAlign: TextAlign.center, style: T.caption),
+            ],
           ];
         },
       );

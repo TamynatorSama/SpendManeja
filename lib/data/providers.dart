@@ -5,24 +5,50 @@ import '../money/day.dart';
 import '../money/engine.dart';
 import '../money/models.dart';
 import 'demo.dart';
+import 'local_store.dart';
+import 'remote.dart';
 import 'repository.dart';
+import 'supabase_repository.dart';
+
+/// Supabase, or null when the app was built without its URL and key.
+final remoteProvider = Provider<Remote?>((ref) => null);
+final localStoreProvider = Provider<LocalStore>((ref) => DriftStore());
+
+/// Who is signed in.
+class SignedIn extends Notifier<String?> {
+  @override
+  String? build() {
+    final remote = ref.watch(remoteProvider);
+    if (remote == null) return null;
+    final sub = remote.emails.listen((e) => state = e);
+    ref.onDispose(sub.cancel);
+    return remote.email;
+  }
+}
+
+final signedInProvider = NotifierProvider<SignedIn, String?>(SignedIn.new);
 
 /// Demo data, in debug builds only.
 class DemoMode extends Notifier<bool> {
   @override
-  bool build() => kDebugMode;
+  bool build() => kDebugMode && ref.watch(remoteProvider) == null;
   void set(bool on) => state = on && kDebugMode;
 }
 
 final demoModeProvider = NotifierProvider<DemoMode, bool>(DemoMode.new);
 
 final repositoryProvider = Provider<BudgetRepository>((ref) {
-  final repository = MemoryRepository(ref.watch(demoModeProvider) ? demoData() : const BudgetData());
+  final demo = ref.watch(demoModeProvider);
+  final remote = ref.watch(remoteProvider);
+  final BudgetRepository repository = !demo && remote != null && ref.watch(signedInProvider) != null
+      ? SupabaseRepository(remote, ref.watch(localStoreProvider))
+      : MemoryRepository(demo ? demoData() : const BudgetData());
   ref.onDispose(repository.dispose);
   return repository;
 });
 
-final dataProvider = StreamProvider<BudgetData>((ref) => ref.watch(repositoryProvider).watch());
+// Retrying is up to me, with the Retry button.
+final dataProvider = StreamProvider<BudgetData>((ref) => ref.watch(repositoryProvider).watch(), retry: (_, _) => null);
 
 /// The current time. Demo mode is always Dec 21, 2026.
 final nowProvider = Provider<DateTime Function()>((ref) => ref.watch(demoModeProvider) ? () => demoNow : DateTime.now);
