@@ -1,33 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/providers.dart';
+import 'screens/home.dart';
+import 'screens/settings.dart';
 import 'ui/nav.dart';
 import 'ui/theme.dart';
 
-GoRouter buildRouter() => GoRouter(
-      initialLocation: '/home',
-      routes: [
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) =>
-              NavShell(index: shell.currentIndex, onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex), child: shell),
-          branches: [
-            for (final t in navTabs)
-              StatefulShellBranch(routes: [
-                GoRoute(path: '/${t.label.toLowerCase()}', builder: (_, _) => _Placeholder(t.label)),
-              ]),
-          ],
-        ),
-      ],
-    );
+Widget _tab(String label) => switch (label) {
+      'Home' => const HomeScreen(),
+      _ => _Placeholder(label),
+    };
 
-class SpendManejaApp extends StatefulWidget {
-  const SpendManejaApp({super.key});
-  @override
-  State<SpendManejaApp> createState() => _SpendManejaAppState();
+GoRouter buildRouter() {
+  final root = GlobalKey<NavigatorState>();
+  return GoRouter(
+    navigatorKey: root,
+    initialLocation: '/home',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) =>
+            NavShell(index: shell.currentIndex, onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex), child: shell),
+        branches: [
+          for (final t in navTabs)
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: '/${t.label.toLowerCase()}',
+                builder: (_, _) => KeyedSubtree(key: ValueKey('screen-${t.label}'), child: _tab(t.label)),
+              ),
+            ]),
+        ],
+      ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
+      GoRoute(path: '/expenses', builder: (_, _) => const Scaffold(body: _Placeholder('Expenses'))),
+      GoRoute(path: '/deposit/:id', builder: (_, _) => const Scaffold(body: _Placeholder('Money came in'))),
+    ],
+  );
 }
 
-class _SpendManejaAppState extends State<SpendManejaApp> {
+class SpendManejaApp extends ConsumerStatefulWidget {
+  const SpendManejaApp({super.key});
+  @override
+  ConsumerState<SpendManejaApp> createState() => _SpendManejaAppState();
+}
+
+class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
   late final _router = buildRouter();
+  late final _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(todayProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
@@ -44,9 +78,6 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(D.margin),
-          child: Text(title, key: ValueKey('screen-$title'), style: T.title),
-        ),
+        child: Padding(padding: const EdgeInsets.all(D.margin), child: Text(title, style: T.title)),
       );
 }
