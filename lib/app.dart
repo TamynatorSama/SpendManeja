@@ -3,16 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/providers.dart';
+import 'screens/activity.dart';
+import 'screens/debt.dart';
 import 'screens/deposit.dart';
 import 'screens/expenses.dart';
+import 'screens/goals.dart';
 import 'screens/home.dart';
+import 'screens/plan.dart';
 import 'screens/settings.dart';
 import 'ui/nav.dart';
 import 'ui/theme.dart';
 
 Widget _tab(String label) => switch (label) {
       'Home' => const HomeScreen(),
-      _ => _Placeholder(label),
+      'Activity' => const ActivityScreen(),
+      'Plan' => const PlanScreen(),
+      'Goals' => const GoalsScreen(),
+      _ => const DebtScreen(),
     };
 
 GoRouter buildRouter() {
@@ -34,6 +41,7 @@ GoRouter buildRouter() {
             ]),
         ],
       ),
+      GoRoute(path: '/debt/:id', builder: (_, s) => DebtDetailScreen(accountId: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/alerts', builder: (_, _) => const Scaffold(body: _Placeholder('Alerts'))),
       GoRoute(path: '/expenses', builder: (_, s) => ExpensesScreen(add: s.uri.queryParameters['add'] == '1')),
