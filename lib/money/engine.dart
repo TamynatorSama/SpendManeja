@@ -49,6 +49,9 @@ class TxnView {
   DepositDecision? decision;
   bool fromOwnAccount = false;
 
+  /// The card or loan a payment went to.
+  String? debtId;
+
   bool get undecided => kind == TxnKind.deposit && decision == null && !history;
 }
 
@@ -646,6 +649,7 @@ class _Engine {
     final t = v.txn;
     v
       ..kind = TxnKind.debtPayment
+      ..debtId = debt.id
       ..label = 'Payment to ${debt.name}';
     if (v.history) return;
     final isCard = debt.kind == AccountKind.card;

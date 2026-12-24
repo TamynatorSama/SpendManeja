@@ -54,3 +54,19 @@ Future<void> tapText(WidgetTester tester, String text, {bool last = false}) asyn
   await tester.tap(f);
   await tester.pumpAndSettle();
 }
+
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(ValueKey('nav-$label')));
+  await tester.pumpAndSettle();
+}
+
+/// Scenario 2, through the app: $220 of Jordan's $400 is mine, the rest is for Maya.
+Future<void> decideJordan(WidgetTester tester) async {
+  await tapText(tester, 'Choose');
+  await tapText(tester, 'Part of it');
+  await tester.enterText(find.byType(TextField).first, '220');
+  await tester.enterText(find.byType(TextField).last, 'Maya');
+  await tester.pumpAndSettle();
+  await tapText(tester, r'Add $220 to my budget');
+  await tapText(tester, 'Done');
+}

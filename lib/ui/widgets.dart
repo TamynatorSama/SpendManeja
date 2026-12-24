@@ -317,8 +317,9 @@ class StatusChip extends StatelessWidget {
 
 /// A choice chip, used for filters and pickers.
 class ChoicePill extends StatelessWidget {
-  const ChoicePill(this.label, {super.key, required this.selected, required this.onTap, this.icon, this.color});
+  const ChoicePill(this.label, {super.key, required this.selected, required this.onTap, this.icon, this.color, this.fill = C.surface});
   final String label;
+  final Color fill;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
@@ -329,7 +330,7 @@ class ChoicePill extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? C.text : C.surface,
+          color: selected ? C.text : fill,
           shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
