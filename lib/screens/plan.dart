@@ -54,6 +54,7 @@ class PlanScreen extends StatelessWidget {
             _Summary(m),
             for (final h in m.holds.where((h) => !h.done)) _HeldCard(h),
             CategoryBudgets(b),
+            if (b.data.settings.startedAt != null) CheckNumbers(b),
             if (lastSynced(b.data) case final last?) ...[
               const SizedBox(height: 20),
               Text('Banks updated ${ago(last, ref.read(nowProvider)())}', textAlign: TextAlign.center, style: T.caption),
@@ -352,5 +353,58 @@ class _TargetSheetState extends ConsumerState<_TargetSheet> {
         const SizedBox(height: 16),
         AppButton('Save', onPressed: parseMoney(amount.text) == null ? null : () => _save(parseMoney(amount.text))),
         if (widget.b.data.settings.targets[widget.category] != null) LinkButton('Remove this budget', onPressed: () => _save(null)),
+      ]);
+}
+
+/// More than $1 off, and not a difference I already chose to leave.
+bool numbersDiffer(Budget b) => b.money.difference.abs() > 100 && (b.money.difference - b.data.settings.leftDifference).abs() > 100;
+
+class CheckNumbers extends ConsumerWidget {
+  const CheckNumbers(this.b, {super.key});
+  final Budget b;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = b.money, off = m.difference;
+    final differs = off.abs() > 100;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionTitle('Check my numbers'),
+      AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _line('Your budget accounts hold', m.expectedBalance + off),
+          const SizedBox(height: 8),
+          _line('SpendManeja expects', m.expectedBalance),
+          const SizedBox(height: 12),
+          if (!differs)
+            Row(children: [
+              const Icon(Icons.check_circle_rounded, color: C.good, size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Your numbers match your banks.', style: T.w(T.body, 500, C.text))),
+            ])
+          else ...[
+            Text('${formatMoney(off.abs())} ${off > 0 ? 'more' : 'less'} than expected', key: const ValueKey('difference'), style: T.tabular(T.w(T.cardTitle, 700, off > 0 ? C.good : C.bad))),
+            const SizedBox(height: 4),
+            Text(
+              numbersDiffer(b)
+                  ? "This can happen when an account isn't linked, cash was paid in, a transaction hasn't posted yet, or you marked spending as not counting."
+                  : 'You chose to leave this difference.',
+              style: T.body,
+            ),
+            const SizedBox(height: 16),
+            AppButton(
+              off > 0 ? 'Add the difference to my pool' : 'Take the difference out of my pool',
+              onPressed: () => saveRecords(context, ref, [Adjustment(id: newId(), amount: off, at: ref.read(nowProvider)())]),
+            ),
+            if (numbersDiffer(b)) LinkButton('Leave it', onPressed: () => saveRecords(context, ref, [b.data.settings.copyWith(leftDifference: off)])),
+          ],
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _line(String label, int cents) => Row(children: [
+        Expanded(child: Text(label, style: T.label)),
+        const SizedBox(width: 8),
+        MoneyText(cents),
       ]);
 }

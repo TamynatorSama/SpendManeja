@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../money/engine.dart';
 import '../money/models.dart';
 import 'providers.dart';
 import 'remote.dart';
+import 'repository.dart';
 import 'supabase_repository.dart';
+import 'upkeep.dart';
 
 class SyncState {
   const SyncState({this.busy = false, this.failure});
@@ -39,14 +42,18 @@ class SyncController extends Notifier<SyncState> {
     state = const SyncState(busy: true);
     try {
       final ready = await syncBanks(repository.remote, [for (final b in (await repository.refresh()).banks) b.id]);
-      await repository.refresh();
+      final data = await repository.refresh();
+      final records = upkeep(data, computeMoney(data, ref.read(todayProvider)), ref.read(nowProvider)());
+      if (records.isNotEmpty) await repository.save(records);
       _last = DateTime.now();
       if (ref.mounted) state = const SyncState();
       return ready;
     } on RemoteFailure catch (e) {
       if (ref.mounted) state = SyncState(failure: e);
-      return false;
+    } on SaveFailed catch (e) {
+      if (ref.mounted) state = SyncState(failure: RemoteFailure(FailureKind.other, e.message));
     }
+    return false;
   }
 }
 

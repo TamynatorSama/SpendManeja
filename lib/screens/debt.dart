@@ -17,10 +17,6 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'expenses.dart' show effectLine;
 
-/// Everything I owe: linked cards and loans, plus debts I added.
-int totalOwed(BudgetData d, Money m) =>
-    d.accounts.where((a) => !a.isDeposit).fold(0, (s, a) => s + max(0, a.balance)) + m.ownDebtBalance.values.fold(0, (s, v) => s + v);
-
 /// The payment to show for a debt: the first one still open, otherwise the last settled one this month.
 Occurrence? currentPayment(Money m, String id) {
   final all = m.occurrences.where((o) => o.itemId == id).toList()..sort((a, b) => a.due.compareTo(b.due));

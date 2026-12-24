@@ -121,6 +121,7 @@ final settingsTable = TableSpec<Settings>(
     'paycheck_amount': s.paycheck?.amount,
     'paycheck_next': s.paycheck?.next.toString(),
     'paycheck_every_days': s.paycheck?.everyDays,
+    'left_difference': s.leftDifference,
     'targets': {for (final e in s.targets.entries) e.key.name: e.value},
   },
   fromRow: (r) => Settings(
@@ -132,6 +133,7 @@ final settingsTable = TableSpec<Settings>(
     paycheck: r['paycheck_next'] == null
         ? null
         : Paycheck(name: r['paycheck_name'] ?? '', amount: r['paycheck_amount'] ?? 0, next: Day.parse(r['paycheck_next']), everyDays: r['paycheck_every_days'] ?? 14),
+    leftDifference: r['left_difference'],
     targets: {
       for (final e in (r['targets'] as Map).entries)
         if (_enum(Category.values, e.key) != null) _enum(Category.values, e.key)!: e.value as int,
@@ -255,6 +257,20 @@ final snapshotsTable = TableSpec<DebtSnapshot>(
   fromRow: (r) => DebtSnapshot(day: Day.parse(r['day']), owed: r['owed']),
 );
 
+final subscriptionsTable = TableSpec<SubscriptionDecision>(
+  'subscription_decisions',
+  keys: const ['id'],
+  read: (d) => d.subscriptions,
+  toRow: (s) => {'id': s.id, 'name': s.name, 'status': s.status.name, 'amount': s.amount, 'decided_on': '${s.decidedOn}'},
+  fromRow: (r) => SubscriptionDecision(
+    id: r['id'],
+    name: r['name'],
+    status: _enum(SubscriptionStatus.values, r['status'])!,
+    amount: r['amount'],
+    decidedOn: Day.parse(r['decided_on']),
+  ),
+);
+
 /// Filled by the Edge Functions from Plaid.
 final plaidTables = <TableSpec<Object>>[banksTable, accountsTable, transactionsTable, liabilitiesTable];
 
@@ -271,6 +287,7 @@ final myTables = <TableSpec<Object>>[
   goalEntriesTable,
   adjustmentsTable,
   snapshotsTable,
+  subscriptionsTable,
   settingsTable,
 ];
 
@@ -307,6 +324,7 @@ BudgetData dataFromTables(Map<String, List<Json>> t) {
     goalEntries: goalEntriesTable.parse(t),
     adjustments: adjustmentsTable.parse(t),
     snapshots: snapshotsTable.parse(t),
+    subscriptions: subscriptionsTable.parse(t),
   );
 }
 

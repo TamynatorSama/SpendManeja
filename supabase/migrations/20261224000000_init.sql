@@ -78,7 +78,9 @@ create table public.settings (
   paycheck_amount bigint,
   paycheck_next date,
   paycheck_every_days integer check (paycheck_every_days > 0),
-  targets jsonb not null default '{}'
+  targets jsonb not null default '{}',
+  -- The difference in Check my numbers that I chose to leave.
+  left_difference bigint not null default 0
 );
 
 create table public.txn_overrides (

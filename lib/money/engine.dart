@@ -153,6 +153,9 @@ class Money {
       _markedNotSeen -
       _pendingIn;
 
+  /// What my budget accounts hold, less what they should hold. Zero before setup.
+  late final int difference;
+
   Iterable<TxnView> get undecidedDeposits => views.where((v) => v.undecided);
 }
 
@@ -223,6 +226,10 @@ class _Named {
   }
 }
 
+/// Everything I owe: linked cards and loans, plus debts I added.
+int totalOwed(BudgetData d, Money m) =>
+    d.accounts.where((a) => !a.isDeposit).fold(0, (s, a) => s + max(0, a.balance)) + m.ownDebtBalance.values.fold(0, (s, v) => s + v);
+
 Money computeMoney(BudgetData d, Day today) => _Engine(d, today).run();
 
 class _Engine {
@@ -266,7 +273,10 @@ class _Engine {
 
     final pairs = _pairTransfers(txns, overrideOf);
     final debtFor = _findDebtPayments(txns, pairs, overrideOf);
-    _buildOccurrences(txns);
+    _buildOccurrences(txns, {
+      for (final t in txns)
+        if (overrideOf(t)?.counts == null) ...{t.id, ?t.pendingId},
+    });
     final matched = _matchPlanned(txns, pairs, debtFor, overrideOf);
 
     if (startedAt != null) m.pool += d.settings.startingMine;
@@ -288,7 +298,8 @@ class _Engine {
     m._byId = {
       for (final v in m.views) ...{v.txn.id: v, if (v.txn.pendingId != null) v.txn.pendingId!: v},
     };
-    m.spendingToday = m.views.where((v) => v.txn.day == today).fold(0, (s, v) => s + max(0, v.spending));
+    // On the day of setup, what I'd already bought is inside the starting amount.
+    m.spendingToday = m.views.where((v) => v.txn.day == today && !v.history).fold(0, (s, v) => s + max(0, v.spending));
 
     _payByHand();
     _goalsAndAdjustments();
@@ -301,6 +312,8 @@ class _Engine {
     for (final o in m.occurrences) {
       if (o.kind == ItemKind.linkedDebt && o.open && o.due < today && o._cardPayments >= o.planned) o.settled = true;
     }
+    final actual = d.accounts.where((a) => a.isBudget).fold(0, (s, a) => s + (a.available ?? a.balance));
+    m.difference = startedAt == null ? 0 : actual - m.expectedBalance;
     m.commitments = m.occurrences.where((o) => o.due <= m.end && o.remaining > 0).toList()
       ..sort((a, b) {
         final byDay = a.due.compareTo(b.due);
@@ -388,8 +401,13 @@ class _Engine {
     return byBank;
   }
 
-  void _buildOccurrences(List<Txn> txns) {
-    final stored = {for (final p in d.payments) p.key: p};
+  /// [matchable] are the transactions that can pay an item. If the bank removed one, or I said
+  /// whether it counts, the item it paid is open again.
+  void _buildOccurrences(List<Txn> txns, Set<String> matchable) {
+    final stored = {
+      for (final p in d.payments)
+        if (p.txnId == null || matchable.contains(p.txnId)) p.key: p,
+    };
     final lastMonth = maxDay(m.end, today).inMonth + 1;
     final firstDay = minDay(today, start ?? today);
     final firstMonth = (txns.isEmpty ? firstDay : minDay(txns.first.day, firstDay)).inMonth;
@@ -453,7 +471,7 @@ class _Engine {
     }
     // Settled items that were removed since. Their transactions stay matched.
     final known = {for (final o in m.occurrences) o.key};
-    for (final p in d.payments) {
+    for (final p in stored.values) {
       if (known.contains(p.key)) continue;
       add(Occurrence(itemId: p.itemId, kind: ItemKind.expense, name: '', type: 'Other', due: Day.of(p.at), cycle: p.cycle, planned: p.planned));
     }

@@ -80,10 +80,10 @@ List<Txn> _history(Day start) {
     add(c.on(5), 'Planet Fitness', 30 * _d, 'chase', 'PERSONAL_CARE');
     add(c.on(12), 'Spotify', 12 * _d, 'discover', 'ENTERTAINMENT');
     add(c.on(23), 'Netflix', 18 * _d, 'discover', 'ENTERTAINMENT', '', 'NETFLIX.COM');
-    add(c.on(26), 'T-Mobile', 60 * _d, 'chase', 'RENT_AND_UTILITIES');
-    add(c.on(27), 'Xfinity', 32 * _d, 'chase', 'RENT_AND_UTILITIES');
-    add(c.on(28), 'Maple Court Apartments', 850 * _d, 'chase', 'RENT_AND_UTILITIES');
-    add(c.on(30), 'Geico', 140 * _d, 'chase', 'GENERAL_SERVICES');
+    add(c.on(26), 'T-Mobile', 60 * _d, 'chase', 'RENT_AND_UTILITIES', 'RENT_AND_UTILITIES_TELEPHONE');
+    add(c.on(27), 'Xfinity', 32 * _d, 'chase', 'RENT_AND_UTILITIES', 'RENT_AND_UTILITIES_INTERNET_AND_CABLE');
+    add(c.on(28), 'Maple Court Apartments', 850 * _d, 'chase', 'RENT_AND_UTILITIES', 'RENT_AND_UTILITIES_RENT');
+    add(c.on(30), 'Geico', 140 * _d, 'chase', 'GENERAL_SERVICES', 'GENERAL_SERVICES_INSURANCE');
     add(c.on(24), 'Discover', 210 * _d, 'chase', 'LOAN_PAYMENTS', 'LOAN_PAYMENTS_CREDIT_CARD_PAYMENT', 'DISCOVER E-PAYMENT');
     add(c.on(25), 'Discover', -210 * _d, 'discover', 'LOAN_PAYMENTS', '', 'INTERNET PAYMENT - THANK YOU');
     add(c.on(28), 'Regions', 125 * _d, 'regions', 'LOAN_PAYMENTS', '', 'REGIONS LOAN PAYMENT');

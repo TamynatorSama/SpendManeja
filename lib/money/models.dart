@@ -285,6 +285,7 @@ class Settings implements Record {
     this.planUntil = PlanUntil.endOfMonth,
     this.paycheck,
     this.targets = const {},
+    this.leftDifference = 0,
   });
 
   /// When I finished setup. Null until then.
@@ -297,6 +298,9 @@ class Settings implements Record {
   final Paycheck? paycheck;
   final Map<Category, int> targets;
 
+  /// The difference in Check my numbers that I chose to leave.
+  final int leftDifference;
+
   Settings copyWith({
     DateTime? startedAt,
     int? startingMine,
@@ -305,6 +309,7 @@ class Settings implements Record {
     PlanUntil? planUntil,
     Paycheck? paycheck,
     Map<Category, int>? targets,
+    int? leftDifference,
   }) =>
       Settings(
         startedAt: startedAt ?? this.startedAt,
@@ -314,7 +319,24 @@ class Settings implements Record {
         planUntil: planUntil ?? this.planUntil,
         paycheck: paycheck ?? this.paycheck,
         targets: targets ?? this.targets,
+        leftDifference: leftDifference ?? this.leftDifference,
       );
+}
+
+enum SubscriptionStatus { paying, cancelled, notSubscription }
+
+/// What I said about a subscription found in my history. Cancelled ones are watched for new charges.
+class SubscriptionDecision implements Record {
+  const SubscriptionDecision({required this.id, required this.name, required this.status, required this.amount, required this.decidedOn});
+
+  /// The cleaned-up merchant name.
+  final String id;
+  final String name;
+  final SubscriptionStatus status;
+  final int amount;
+  final Day decidedOn;
+  @override
+  String get key => id;
 }
 
 enum BankStatus { ok, needsSignIn }
@@ -355,6 +377,7 @@ class BudgetData {
     this.adjustments = const [],
     this.banks = const [],
     this.snapshots = const [],
+    this.subscriptions = const [],
   });
   final Settings settings;
   final List<Account> accounts;
@@ -372,6 +395,7 @@ class BudgetData {
   final List<Adjustment> adjustments;
   final List<Bank> banks;
   final List<DebtSnapshot> snapshots;
+  final List<SubscriptionDecision> subscriptions;
 
   BudgetData copyWith({
     Settings? settings,
@@ -390,6 +414,7 @@ class BudgetData {
     List<Adjustment>? adjustments,
     List<Bank>? banks,
     List<DebtSnapshot>? snapshots,
+    List<SubscriptionDecision>? subscriptions,
   }) =>
       BudgetData(
         settings: settings ?? this.settings,
@@ -408,5 +433,6 @@ class BudgetData {
         adjustments: adjustments ?? this.adjustments,
         banks: banks ?? this.banks,
         snapshots: snapshots ?? this.snapshots,
+        subscriptions: subscriptions ?? this.subscriptions,
       );
 }

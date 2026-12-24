@@ -48,6 +48,7 @@ BudgetData applyChanges(BudgetData d, List<Record> put, List<Record> remove) => 
       goalEntries: _merge(d.goalEntries, put, remove),
       adjustments: _merge(d.adjustments, put, remove),
       snapshots: _merge(d.snapshots, put, remove),
+      subscriptions: _merge(d.subscriptions, put, remove),
     );
 
 /// Keeps everything in memory. Used by demo mode and tests.
