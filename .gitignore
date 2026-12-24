@@ -1,0 +1,15 @@
+.env
+.env.*
+.env2*
+*.env
+dart_defines.json
+supabase/functions/.env*
+/.idea/
+*.iml
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+coverage/
+node_modules/
+supabase/.temp/
+supabase/.branches/
