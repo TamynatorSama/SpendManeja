@@ -177,6 +177,8 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
         if (by != null) LinkButton('Clear', onPressed: () => setState(() => by = null)),
         LinkButton(by == null ? 'Add a date' : 'Change', onPressed: () async {
           final today = ref.read(todayProvider);
+          // Otherwise the keyboard comes back afterwards and covers Save.
+          FocusManager.instance.primaryFocus?.unfocus();
           final d = await showDatePicker(
             context: context,
             initialDate: (by != null && by! > today ? by! : today + 90).toDateTime(),

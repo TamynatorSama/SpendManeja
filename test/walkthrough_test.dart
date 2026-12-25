@@ -66,6 +66,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, '23', last: true);
     await tapText(tester, 'OK');
+    expect(tester.testTextInput.isVisible, false, reason: 'the keyboard would cover Save');
     await tapText(tester, 'Save');
     await tapText(tester, 'Back');
     await agree(daily: 41, expenses: 1199, owed: 5040, debtDue: 200);

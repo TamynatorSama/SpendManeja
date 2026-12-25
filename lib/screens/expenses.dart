@@ -273,6 +273,8 @@ class _ExpenseSheetState extends ConsumerState<_ExpenseSheet> {
   }
 
   Future<void> _pickDate() async {
+    // Otherwise the keyboard comes back afterwards and covers Save.
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: (date ?? today).toDateTime(),
