@@ -67,13 +67,16 @@ typedef Detected = ({List<Recurring> subscriptions, List<Recurring> bills, Paych
 /// Uses Plaid's streams when they're available, and looks for patterns itself otherwise.
 Detected detect(BudgetData d, Day today, {({List<PlaidStream> outflow, List<PlaidStream> inflow})? plaid}) {
   final views = computeMoney(d, today).views;
+  final deposit = {for (final a in d.accounts) if (a.isDeposit) a.id};
+  // Paying a card or loan is a debt payment, planned under Debt.
+  bool paysDebt(Txn t) => t.detailed == 'LOAN_PAYMENTS_CREDIT_CARD_PAYMENT' || t.primary == 'LOAN_PAYMENTS' && !deposit.contains(t.accountId);
   final out = [
     for (final v in views)
-      if ((v.kind == TxnKind.spending && v.label == null || v.kind == TxnKind.planned) && !v.txn.pending) v.txn,
+      if ((v.kind == TxnKind.spending && v.label == null || v.kind == TxnKind.planned) && !v.txn.pending && !paysDebt(v.txn)) v.txn,
   ];
   final income = [
     for (final v in views)
-      if (v.kind == TxnKind.deposit && !v.fromOwnAccount && !v.txn.pending) v.txn,
+      if (v.kind == TxnKind.deposit && !v.fromOwnAccount && !v.txn.pending && !_isInterest('${v.txn.detailed} ${v.txn.name}')) v.txn,
   ];
   final found = plaid == null || plaid.outflow.isEmpty ? _findOut(out, today) : _fromPlaid(plaid.outflow, out, today);
   found.sort((a, b) => b.perYear.compareTo(a.perYear));
@@ -83,6 +86,8 @@ Detected detect(BudgetData d, Day today, {({List<PlaidStream> outflow, List<Plai
     paycheck: (plaid == null ? null : _plaidPaycheck(plaid.inflow, today)) ?? _findPaycheck(income, today),
   );
 }
+
+bool _isInterest(String text) => RegExp(r'interest|\bintr?st\b|dividend', caseSensitive: false).hasMatch(text);
 
 /// `NETFLIX.COM 8842` and `Netflix.com` are the same merchant.
 String merchantKey(Txn t) {
@@ -213,6 +218,7 @@ String _typeOf(Txn t) {
   if (t.detailed.endsWith('TELEPHONE')) return 'Phone';
   if (t.detailed.endsWith('_RENT')) return 'Rent';
   if (t.primary == 'RENT_AND_UTILITIES') return 'Utilities';
+  if (t.primary == 'LOAN_PAYMENTS') return 'Other';
   return 'Subscription';
 }
 
@@ -233,7 +239,7 @@ Paycheck? _plaidPaycheck(List<PlaidStream> inflow, Day today) {
   Paycheck? best;
   for (final s in inflow) {
     final days = switch (s.frequency) { 'WEEKLY' => 7, 'BIWEEKLY' => 14, 'SEMI_MONTHLY' => 15, 'MONTHLY' => 30, _ => 0 };
-    if (days == 0 || s.status == 'TOMBSTONED' || s.lastDay == null) continue;
+    if (days == 0 || s.status == 'TOMBSTONED' || s.lastDay == null || _isInterest(s.name)) continue;
     best = _larger(best, _paycheck(s.name, s.amount, s.lastDay!, days, today, next: s.nextDay));
   }
   return best;

@@ -93,6 +93,16 @@ void main() {
       expect([d.paycheck!.amount, d.paycheck!.everyDays, d.paycheck!.next], [usd(1500), 14, Day(2027, 1, 1)]);
     });
 
+    test('interest is not a paycheck, and paying a card is not a subscription', () {
+      final d = found([
+        ...each('INTRST PYMNT', -4.22, 5, [9, 10, 11, 12], primary: 'TRANSFER_IN'),
+        ...each('AUTOMATIC PAYMENT - THANK', 2078.50, 19, [9, 10, 11], account: 'discover', primary: 'LOAN_PAYMENTS', detailed: 'LOAN_PAYMENTS_OTHER_PAYMENT'),
+        // A lender I haven't linked is still a monthly bill.
+        ...each('TOYOTA FINANCIAL', 310, 9, [10, 11, 12], primary: 'LOAN_PAYMENTS', detailed: 'LOAN_PAYMENTS_CAR_PAYMENT'),
+      ]);
+      expect([d.paycheck, d.subscriptions.length, d.bills.single.name], [null, 0, 'Toyota Financial']);
+    });
+
     test("Plaid's streams win when there are any", () {
       final txns = each('GYM', 30, 5, [11, 12]);
       final d = detect(history(txns), dec21, plaid: (

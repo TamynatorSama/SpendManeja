@@ -21,7 +21,7 @@ Future<Linked?> _openPlaidLink(String linkToken) async {
     onSuccess: (s) => done.complete((publicToken: s.publicToken, bankName: s.metadata.institution?.name ?? 'Bank')),
     onExit: (e) => e.error == null
         ? done.complete(null)
-        : done.completeError(RemoteFailure(FailureKind.other, e.error!.displayMessage ?? "Your bank couldn't be connected. Try again later.")),
+        : done.completeError(RemoteFailure(FailureKind.other, e.error!.displayMessage ?? "Your bank didn't connect. Check your bank username and password, then try again.")),
     onEvent: (_) {},
   ));
   await session.open();
