@@ -496,7 +496,7 @@ class SheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Row(children: [
-          Expanded(child: Semantics(header: true, child: Text(title, style: T.section))),
+          Expanded(child: Semantics(header: true, child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.section))),
           LinkButton('Cancel', onPressed: () => Navigator.of(context).pop()),
         ]),
       );

@@ -327,7 +327,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           AppCard(
             radius: 32,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(r.name, style: T.section),
+              Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.section),
               const SizedBox(height: 4),
               Text('Last charge ${shortDay(r.lastDay)}, ${r.lastDay.year}', style: T.caption),
               const SizedBox(height: 14),
@@ -383,8 +383,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(pay.name, style: T.w(T.cardTitle, 600, C.text)),
-                  MoneyText(pay.amount, style: T.title),
+                  Text(pay.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.w(T.cardTitle, 600, C.text)),
+                  FittedBox(fit: BoxFit.scaleDown, child: MoneyText(pay.amount, style: T.title)),
                   Text('${payRhythm(pay.everyDays)}, next on ${shortDay(pay.next)}', style: T.w(T.body, 500, C.text)),
                 ]),
               ),
@@ -613,7 +613,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   color: C.accentDeep,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     _sum('Subscriptions', '${formatMoney(sum(subs.map((r) => r.perMonth)))} a month'),
-                    _sum('', '${formatMoney(sum(subs.map((r) => r.perYear)))} a year'),
+                    _sum('In a year', '${formatMoney(sum(subs.map((r) => r.perYear)))} a year'),
                     _sum('Bills', '${formatMoney(sum(bills.map((r) => r.perMonth)))} a month'),
                     if (cancelled.isNotEmpty) ...[
                       const SizedBox(height: 10),
@@ -639,8 +639,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Widget _sum(String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          Expanded(child: Text(label, style: T.w(T.body, 500, C.text))),
+        // Goes to a second line when large text leaves no room.
+        child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, children: [
+          Text(label, style: T.w(T.body, 500, C.text)),
           Text(value, style: T.tabular(T.w(T.cardTitle, 700))),
         ]),
       );

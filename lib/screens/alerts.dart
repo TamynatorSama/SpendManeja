@@ -56,7 +56,7 @@ class _AlertCard extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.title, style: T.cardTitle),
+              Text(a.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: T.cardTitle),
               const SizedBox(height: 2),
               Text(a.body, style: T.body),
             ]),

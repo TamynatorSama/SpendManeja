@@ -26,7 +26,7 @@ List<Alert> findAlerts(BudgetData d, Money m) {
   return [
     for (final b in d.banks)
       if (b.status == BankStatus.needsSignIn)
-        Alert(AlertKind.bank, id: 'bank-${b.id}', title: '${b.name} needs you to sign in again', body: 'New transactions wait until you do.', route: '/settings', bankId: b.id),
+        Alert(AlertKind.bank, id: 'bank-${b.id}', title: 'Sign in again to ${b.name}', body: 'New transactions wait until you do.', route: '/settings', bankId: b.id),
     for (final v in m.undecidedDeposits)
       Alert(
         AlertKind.deposit,

@@ -132,7 +132,7 @@ class _BanksState extends ConsumerState<_Banks> {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(bank.name, style: T.cardTitle),
+                      Text(bank.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.cardTitle),
                       Text(
                         bank.status == BankStatus.needsSignIn
                             ? 'Needs you to sign in again'

@@ -91,7 +91,7 @@ class _GoalCardState extends State<_GoalCard> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(g.name, style: T.w(T.cardTitle, 700, C.text)),
+              Text(g.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.w(T.cardTitle, 700, C.text)),
               const SizedBox(height: 4),
               MoneyText(saved, style: T.title.copyWith(color: tone.accent)),
               Text('of ${formatMoney(g.target)}${g.by == null ? '' : ' by ${shortDay(g.by!)}, ${g.by!.year}'}', style: T.tabular(T.w(T.body, 400, C.textBody))),

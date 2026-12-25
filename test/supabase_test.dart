@@ -224,7 +224,7 @@ void main() {
         return (publicToken: 'public', bankName: 'Capital One');
       }),
     );
-    expect(textIn(tester, 'status-banner'), contains('Chase needs you to sign in again'));
+    expect(textIn(tester, 'status-banner'), contains('Sign in again to Chase'));
     row['status'] = 'ok';
     await tapText(tester, 'Sign in');
     expect(find.byKey(const Key('status-banner')), findsNothing);

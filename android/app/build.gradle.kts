@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.tamynator.spendmaneja"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // androidx.core 1.19 needs 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

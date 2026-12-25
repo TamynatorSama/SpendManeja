@@ -101,7 +101,7 @@ class _ExpenseRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(o.name, style: T.cardTitle),
+                Text(o.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.cardTitle),
                 Text(status, style: T.caption.copyWith(color: color)),
               ]),
             ),

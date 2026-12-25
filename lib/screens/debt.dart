@@ -194,7 +194,7 @@ class _OwnDebtCard extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(d.name, style: T.cardTitle),
+              Text(d.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.cardTitle),
               Text(o == null ? 'No payment planned' : _paymentLine(o).replaceFirst('paid', 'Paid'), style: T.tabular(T.caption)),
             ]),
           ),
@@ -352,7 +352,7 @@ class DebtDetailScreen extends StatelessWidget {
           final payment = plan?.payment ?? l?.minPayment;
           final history = b.money.views.where((v) => v.debtId == a.id).toList().reversed.take(12).toList();
           return [
-            Text(a.name, style: T.title),
+            Text(a.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.title),
             const SizedBox(height: 12),
             Text('Balance', style: T.label),
             HeroAmount(a.balance),

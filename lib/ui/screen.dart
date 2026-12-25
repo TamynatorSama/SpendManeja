@@ -115,7 +115,7 @@ class StatusBanner extends ConsumerWidget {
       );
     }
     if (waiting != null) {
-      return _line(Icons.lock_rounded, '${waiting.name} needs you to sign in again', action: 'Sign in', onAction: () => signInAgain(context, ref, waiting.id));
+      return _line(Icons.lock_rounded, 'Sign in again to ${waiting.name}', action: 'Sign in', onAction: () => signInAgain(context, ref, waiting.id));
     }
     if (last != null && ref.read(nowProvider)().difference(last).inHours >= 1) return _line(Icons.schedule_rounded, updated!);
     return const SizedBox();
@@ -133,7 +133,7 @@ class StatusBanner extends ConsumerWidget {
           if (busy) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: C.link)) else Icon(icon, size: 18, color: C.textSoft),
           const SizedBox(width: 10),
           Expanded(
-            child: Semantics(liveRegion: true, child: Text(text, style: T.w(T.caption, 500, C.textBody))),
+            child: Semantics(liveRegion: true, child: Text(text, maxLines: 4, overflow: TextOverflow.ellipsis, style: T.w(T.caption, 500, C.textBody))),
           ),
           if (action != null) LinkButton(action, onPressed: onAction),
         ],
