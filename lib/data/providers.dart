@@ -67,7 +67,10 @@ typedef Budget = ({BudgetData data, Money money});
 /// Every screen reads its numbers from here, so they always agree.
 final budgetProvider = Provider<AsyncValue<Budget>>((ref) {
   final today = ref.watch(todayProvider);
-  return ref.watch(dataProvider).whenData((d) => (data: d, money: computeMoney(d, today)));
+  final loaded = ref.watch(dataProvider);
+  // Another account's data, or the demo's, must not show while mine loads.
+  if (loaded.isReloading) return const AsyncLoading();
+  return loaded.whenData((d) => (data: d, money: computeMoney(d, today)));
 });
 
 var _lastId = 0;

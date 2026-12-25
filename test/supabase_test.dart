@@ -184,6 +184,24 @@ void main() {
     expect(store.tables, isEmpty);
   });
 
+  testWidgets('signing in with a slow connection goes Home, not to setup', (tester) async {
+    final remote = FakeRemote(data: demoData())..delay = const Duration(seconds: 2);
+    await openApp(tester, overrides: live(remote, MemoryStore()));
+    await tapText(tester, 'Get started');
+    await tester.enterText(find.byType(TextField).first, 'me@example.com');
+    await tester.enterText(find.byType(TextField).last, 'right');
+    await tester.pump();
+    await tester.tap(find.text('Sign in').last);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Connect your banks'), findsNothing);
+    expect(find.byKey(const Key('home-amount')), findsNothing, reason: 'nothing to show yet');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Connect your banks'), findsNothing);
+    expect(textIn(tester, 'home-amount'), r'$30');
+  });
+
   testWidgets('offline: opens from the local copy, read-only', (tester) async {
     final remote = FakeRemote(data: demoData(), email: 'me'), store = MemoryStore();
     await SupabaseRepository(remote, store).open();

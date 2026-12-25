@@ -38,7 +38,9 @@ GoRouter buildRouter(WidgetRef ref, Listenable changes) {
       final signIn = state.matchedLocation == '/sign-in';
       if (!ref.read(demoModeProvider) && ref.read(signedInProvider) == null) return signIn ? null : '/sign-in';
       // Until setup is finished, every way in leads there.
-      final data = ref.read(dataProvider).value;
+      // Right after signing in, the old value is still there while the new one loads.
+      final loaded = ref.read(dataProvider);
+      final data = loaded.isReloading ? null : loaded.value;
       if (data != null && data.settings.startedAt == null) return state.matchedLocation == '/setup' ? null : '/setup';
       return signIn ? '/home' : null;
     },
@@ -93,7 +95,7 @@ class _SpendManejaAppState extends ConsumerState<SpendManejaApp> {
         _sync();
       });
     }
-    ref.listenManual(dataProvider.select((d) => d.value == null ? null : d.value!.settings.startedAt != null), (_, _) => _access.value++);
+    ref.listenManual(dataProvider.select((d) => d.isReloading || d.value == null ? null : d.value!.settings.startedAt != null), (_, _) => _access.value++);
     _sync();
     if (ref.read(notificationsProvider) case final phone?) {
       phone.onOpen = _open;

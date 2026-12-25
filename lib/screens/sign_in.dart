@@ -40,7 +40,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+        canPop: welcome,
+        onPopInvokedWithResult: (popped, _) => popped ? null : setState(() => welcome = true),
+        child: Scaffold(
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, box) => SingleChildScrollView(
@@ -51,6 +54,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             ),
           ),
+        ),
         ),
       );
 

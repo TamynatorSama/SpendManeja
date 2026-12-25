@@ -14,6 +14,9 @@ class FakeRemote extends Remote {
 
   Map<String, List<Json>> tables = {};
   RemoteFailure? failure;
+
+  /// How long each table takes to load.
+  Duration delay = Duration.zero;
   final calls = <(String, Json)>[];
   final _emails = StreamController<String?>.broadcast();
 
@@ -55,6 +58,7 @@ class FakeRemote extends Remote {
 
   @override
   Future<List<Json>> fetchAll(TableSpec<Object> table) async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     _check();
     return _copy({'x': tables[table.name] ?? []})['x']!;
   }
