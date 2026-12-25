@@ -94,13 +94,15 @@ With `PLAID_ENV=sandbox`, link any bank and sign in with `user_good` / `pass_goo
    npx supabase secrets set PLAID_ENV=production
    ```
 
-3. Sandbox banks stop working then. Before linking real ones, clear the Sandbox data in the Supabase SQL Editor. This deletes everything the app has stored, including what you entered:
+3. Sandbox banks stop working then. Before linking real ones, clear the Sandbox data in the Supabase SQL Editor. This deletes everything the app has stored, including what you entered, but keeps your sign-in:
 
    ```sql
-   delete from auth.users;
+   truncate public.banks, public.settings, public.txn_overrides, public.deposit_decisions, public.expenses, public.one_times,
+     public.debt_plans, public.own_debts, public.item_payments, public.goals, public.goal_entries, public.adjustments,
+     public.subscription_decisions, public.debt_snapshots cascade;
    ```
 
-   Then add your user again (step 6 above) and sign in.
+   Then open the app. It starts setup again.
 
 **The Trial plan allows 10 bank links in total, and removing one doesn't free a slot.** When a bank needs you to sign in again, use "Sign in again" in the app. It doesn't use a slot. Adding the same bank again does.
 
