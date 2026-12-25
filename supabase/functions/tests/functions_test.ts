@@ -297,10 +297,10 @@ Deno.test("another user's bank is not found", async () => {
 });
 
 Deno.test("the Plaid client picks the environment and keeps failures short", async () => {
-  const env: Record<string, string> = { PLAID_client_ID: "id", PLAID_SECRET: "hush" };
+  const env: Record<string, string> = { PLAID_client_ID: "id", PLAID_SANDBOX_SECRET: "hush", PLAID_PRODUCTION_SECRET: "hush-live" };
   const urls: string[] = [];
-  const http = ((url: string) => {
-    urls.push(url);
+  const http = ((url: string, init: RequestInit) => {
+    urls.push(`${url} ${(init.headers as Record<string, string>)["PLAID-SECRET"]}`);
     return Promise.resolve(new Response(JSON.stringify({ error_code: "INVALID_FIELD", error_message: "hush" }), { status: 400 }));
   }) as unknown as typeof fetch;
   for (const mode of [undefined, "production"]) {
@@ -308,5 +308,5 @@ Deno.test("the Plaid client picks the environment and keeps failures short", asy
     const e = await plaidClient((n) => env[n], http)("/x", {}).catch((e) => e);
     assertEquals(e.message, "Plaid: INVALID_FIELD");
   }
-  assertEquals(urls, ["https://sandbox.plaid.com/x", "https://production.plaid.com/x"]);
+  assertEquals(urls, ["https://sandbox.plaid.com/x hush", "https://production.plaid.com/x hush-live"]);
 });

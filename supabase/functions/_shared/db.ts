@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 export type Item = { access_token: string; cursor: string | null; page_cursor: string | null };
 export type Row = Record<string, unknown>;

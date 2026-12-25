@@ -10,9 +10,9 @@ export type Plaid = (path: string, body: Record<string, unknown>) => Promise<any
 /** Plaid over fetch. Keys come from the function secrets, named as in .env. */
 export function plaidClient(env: (name: string) => string | undefined, http: typeof fetch = fetch): Plaid {
   return async (path, body) => {
-    const id = env("PLAID_client_ID"), secret = env("PLAID_SECRET");
+    const host = env("PLAID_ENV") === "production" ? "production" : "sandbox";
+    const id = env("PLAID_client_ID"), secret = env(host === "production" ? "PLAID_PRODUCTION_SECRET" : "PLAID_SANDBOX_SECRET");
     if (!id || !secret) throw new PlaidError("MISSING_KEYS");
-    const host = (env("PLAID_ENV") ?? "sandbox") === "production" ? "production" : "sandbox";
     const response = await http(`https://${host}.plaid.com${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "PLAID-CLIENT-ID": id, "PLAID-SECRET": secret },

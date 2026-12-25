@@ -13,13 +13,14 @@ Put these in `.env` at the repo root. It's gitignored. Never commit it.
 | Name | Where it goes |
 |---|---|
 | `PLAID_client_ID` | Supabase function secrets only |
-| `PLAID_SECRET` | Supabase function secrets only |
+| `PLAID_SANDBOX_SECRET` | Supabase function secrets only |
+| `PLAID_PRODUCTION_SECRET` | Supabase function secrets only |
 | `SUPABASE_URL` | The app |
 | `SUPABASE_PUBLISHABLE_KEY` | The app |
 
 `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` and `SUPABASE_DATABASE_PASSWORD` may also be in `.env`. Nothing in this repo uses them.
 
-One more function secret, `PLAID_ENV`, is `sandbox` or `production`. Without it, the functions use Sandbox.
+One more function secret, `PLAID_ENV`, is `sandbox` or `production`. It decides which of the two secrets is used. Without it, the functions use Sandbox.
 
 ## Set up Supabase
 
@@ -36,7 +37,7 @@ You need the [Supabase CLI](https://supabase.com/docs/guides/cli). `npx supabase
 3. Create the tables and access rules:
 
    ```
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 4. Set the Plaid secrets. Send only the Plaid lines (PowerShell):
@@ -50,7 +51,7 @@ You need the [Supabase CLI](https://supabase.com/docs/guides/cli). `npx supabase
 5. Deploy the functions:
 
    ```
-   npx supabase functions deploy
+   npx supabase functions deploy --use-api
    ```
 
 6. In the Dashboard, open Authentication, Users, Add user, and create your user. Then turn off new sign-ups under Authentication, Sign In / Providers.
@@ -82,16 +83,14 @@ The release build is signed with this computer's debug key. Android only updates
 
 ## Try it with Sandbox
 
-With `PLAID_ENV=sandbox` and your Sandbox secret, link any bank and sign in with `user_good` / `pass_good`. The banks and their transactions are made up.
+With `PLAID_ENV=sandbox`, link any bank and sign in with `user_good` / `pass_good`. The banks and their transactions are made up.
 
 ## Switch to real banks
 
 1. In the Plaid Dashboard, get access to Production (the free Trial plan is enough for one person) and finish its compliance steps. Ask for the Recurring Transactions product too. Without it, the app finds subscriptions itself.
-2. Set the Production secret and environment. No new app build is needed. Put the Production secret in `PLAID_SECRET` in `.env`, then:
+2. Switch the environment. Both secrets are already in Supabase from setup, and no new app build is needed:
 
    ```
-   Select-String '^PLAID_' .env | ForEach-Object Line | Set-Content supabase/functions/.env.plaid
-   npx supabase secrets set --env-file supabase/functions/.env.plaid
    npx supabase secrets set PLAID_ENV=production
    ```
 
