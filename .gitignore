@@ -19,3 +19,6 @@ supabase/functions/node_modules/
 
 # Kotlin build state
 .kotlin/
+
+# My build notes
+PLAN.md
